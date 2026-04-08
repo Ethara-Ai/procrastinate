@@ -139,13 +139,7 @@ class ProcrastinateFilter(logging.Filter):
     )
 
     def filter(self, record: logging.LogRecord):
-        record.procrastinate = {}
-        for key, value in vars(record).items():
-            if not key.startswith("_") and key not in self._reserved_log_keys | {
-                "procrastinate"
-            }:
-                record.procrastinate[key] = value  # pyright: ignore[reportAttributeAccessIssue]
-        return True
+        pass
 
 
 LOGGING = {

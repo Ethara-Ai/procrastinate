@@ -50,17 +50,7 @@ def wrap_query_exceptions(func: Callable[..., Any]) -> Callable[..., Any]:
     with ``connection_invalidated`` set to ``True``, and also invalidates the rest of
     the connection pool. So we just retry once, to get a fresh connection.
     """
-
-    @functools.wraps(func)
-    def wrapped(*args: Any, **kwargs: Any):
-        try:
-            return func(*args, **kwargs)
-        except sqlalchemy.exc.DBAPIError as exc:
-            if exc.connection_invalidated:
-                return func(*args, **kwargs)
-            raise exc
-
-    return wrapped
+    pass
 
 
 PERCENT_PATTERN = re.compile(r"%(?![\(s])")
@@ -113,11 +103,7 @@ class SQLAlchemyPsycopg2Connector(connector.BaseConnector):
             Optional engine. Procrastinate can use an existing engine. If set the
             engine dsn and arguments passed in the constructor will be ignored.
         """
-        if engine:
-            self._engine_externally_set = True
-            self._engine = engine
-        else:
-            self._engine = self._create_engine(self._engine_dsn, self._engine_kwargs)
+        pass
 
     def get_sync_connector(self) -> connector.BaseConnector:
         return self
@@ -129,22 +115,18 @@ class SQLAlchemyPsycopg2Connector(connector.BaseConnector):
         """
         Create an SQLAlchemy engine.
         """
-        return sqlalchemy.create_engine(url=dsn, **engine_kwargs)
+        pass
 
     @wrap_exceptions()
     def close(self) -> None:
         """
         Dispose of the connection pool used by the SQLAlchemy engine.
         """
-        if not self._engine_externally_set and self._engine:
-            self._engine.dispose()
-        self._engine = None
+        pass
 
     @property
     def engine(self) -> sqlalchemy.engine.Engine:
-        if self._engine is None:  # Set by open
-            raise exceptions.AppNotOpen
-        return self._engine
+        pass
 
     def _wrap_value(self, value: Any) -> Any:
         if isinstance(value, dict):
@@ -162,10 +144,7 @@ class SQLAlchemyPsycopg2Connector(connector.BaseConnector):
     @wrap_exceptions()
     @wrap_query_exceptions
     def execute_query(self, query: str, **arguments: Any) -> None:
-        with self.engine.begin() as connection:
-            connection.exec_driver_sql(
-                PERCENT_PATTERN.sub("%%", query), self._wrap_json(arguments)
-            )
+        pass
 
     @wrap_exceptions()
     @wrap_query_exceptions

@@ -38,8 +38,7 @@ Notification: TypeAlias = JobInserted | AbortJobRequested
 def check_aware(
     instance: Job, attribute: attr.Attribute, value: datetime.datetime
 ) -> None:
-    if value and value.utcoffset() is None:
-        raise ValueError("Timezone aware datetime is required")
+    pass
 
 
 class Status(Enum):
@@ -134,10 +133,7 @@ class Job:
 
     @cached_property
     def call_string(self):
-        kwargs_string = ", ".join(
-            f"{key}={value!r}" for key, value in self.task_kwargs.items()
-        )
-        return f"{self.task_name}[{self.id}]({kwargs_string})"
+        pass
 
 
 class JobDeferrer:
@@ -201,18 +197,7 @@ class JobDeferrer:
         """
         See `Task.batch_defer_async` for details.
         """
-        jobs = [self.make_new_job(**kwargs) for kwargs in task_kwargs]
-        self._log_before_defer_jobs(jobs=jobs)
-        jobs = await self.job_manager.batch_defer_jobs_async(
-            jobs=jobs, connection=self.connection
-        )
-        self._log_after_defer_jobs(jobs=jobs)
-
-        job_ids: list[int] = []
-        for job in jobs:
-            assert job.id  # for mypy
-            job_ids.append(job.id)
-        return job_ids
+        pass
 
     def defer(self, **task_kwargs: types.JSONValue) -> int:
         """
@@ -230,13 +215,4 @@ class JobDeferrer:
         """
         See `Task.batch_defer` for details.
         """
-        jobs = [self.make_new_job(**kwargs) for kwargs in task_kwargs]
-        self._log_before_defer_jobs(jobs=jobs)
-        jobs = self.job_manager.batch_defer_jobs(jobs=jobs, connection=self.connection)
-        self._log_after_defer_jobs(jobs=jobs)
-
-        job_ids: list[int] = []
-        for job in jobs:
-            assert job.id
-            job_ids.append(job.id)
-        return job_ids
+        pass

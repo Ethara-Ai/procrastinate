@@ -79,24 +79,7 @@ class Blueprint:
 
     def _check_stack(self):
         # Emit a warning if the app is defined in the __main__ module
-        name = None
-        try:
-            name = utils.caller_module_name()
-        except exceptions.CallerModuleUnknown:
-            logger.warning(
-                "Unable to determine where the app was defined. "
-                "See https://procrastinate.readthedocs.io/en/stable/discussions.html#top-level-app",
-                extra={"action": "app_location_unknown"},
-                exc_info=True,
-            )
-
-        if name == "__main__":
-            logger.warning(
-                f"{type(self).__name__} is instantiated in the main Python module "
-                f"({sys.argv[0]}). "
-                "See https://procrastinate.readthedocs.io/en/stable/discussions.html#top-level-app",
-                extra={"action": "app_defined_in___main__"},
-            )
+        pass
 
     def _register_task(self, task: Task) -> None:
         """

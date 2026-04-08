@@ -60,7 +60,7 @@ class App(blueprints.Blueprint):
             Dotted path to the object to load (e.g.
             ``mymodule.submodule.procrastinate_app``)
         """
-        return utils.load_from_path(dotted_path, cls)
+        pass
 
     def __init__(
         self,
@@ -172,26 +172,10 @@ class App(blueprints.Blueprint):
         :
             A context manager that yields the same app with the new connector.
         """
-        old_connector = self.connector
-        self.connector = connector
-        self.job_manager.connector = connector
-        try:
-            yield self
-        finally:
-            self.connector = old_connector
-            self.job_manager.connector = old_connector
+        pass
 
     def _register_builtin_tasks(self) -> None:
-        from procrastinate import builtin_tasks
-
-        self.add_tasks_from(builtin_tasks.builtin, namespace="builtin")
-
-        # New tasks will be "builtin:procrastinate.builtin_tasks.remove_old_jobs"
-        # but for compatibility, we can keep the old name around.
-        self.add_task_alias(
-            task=builtin_tasks.remove_old_jobs,
-            alias="procrastinate.builtin_tasks.remove_old_jobs",
-        )
+        pass
 
     def will_configure_task(self) -> None:
         pass
@@ -229,11 +213,7 @@ class App(blueprints.Blueprint):
             raise exceptions.TaskNotFound from exc
 
     def _worker(self, **kwargs: Unpack[WorkerOptions]) -> worker.Worker:
-        from procrastinate import worker
-
-        final_kwargs: WorkerOptions = {**self.worker_defaults, **kwargs}
-
-        return worker.Worker(app=self, **final_kwargs)
+        pass
 
     @functools.lru_cache(maxsize=1)
     def perform_import_paths(self):
@@ -325,9 +305,7 @@ class App(blueprints.Blueprint):
             been received. A worker prunes stalled workers from the database at startup.
             (defaults to 30)
         """
-        self.perform_import_paths()
-        worker = self._worker(**kwargs)
-        await worker.run()
+        pass
 
     def run_worker(self, **kwargs: Any) -> None:
         """
@@ -335,22 +313,17 @@ class App(blueprints.Blueprint):
         Create the event loop and open the app, then run the worker.
         The app and the event loop are closed at the end of the function.
         """
-
-        async def f():
-            async with self.open_async():
-                await self.run_worker_async(**kwargs)
-
-        asyncio.run(f())
+        pass
 
     async def check_connection_async(self) -> bool:
-        return await self.job_manager.check_connection_async()
+        pass
 
     def check_connection(self) -> bool:
-        return self.job_manager.check_connection()
+        pass
 
     @property
     def schema_manager(self) -> schema.SchemaManager:
-        return schema.SchemaManager(connector=self.connector)
+        pass
 
     def open(
         self,
@@ -366,11 +339,10 @@ class App(blueprints.Blueprint):
             Connection parameters passed in the constructor will be ignored.
             In case the SQLAlchemy connector is used, this can be an engine.
         """
-        self.connector.get_sync_connector().open(pool_or_engine)
-        return self
+        pass
 
     def close(self) -> None:
-        self.connector.get_sync_connector().close()
+        pass
 
     def open_async(
         self, pool: connector_module.Pool | None = None
@@ -392,7 +364,7 @@ class App(blueprints.Blueprint):
         )
 
     async def close_async(self) -> None:
-        await self.connector.close_async()
+        pass
 
     def __enter__(self) -> App:
         return self

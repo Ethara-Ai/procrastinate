@@ -93,9 +93,7 @@ class SyncPsycopgConnector(connector.BaseConnector):
 
     @property
     def pool(self) -> psycopg_pool.ConnectionPool:
-        if self._pool is None:  # Set by open_async
-            raise exceptions.AppNotOpen
-        return self._pool
+        pass
 
     def open(self, pool: psycopg_pool.ConnectionPool | None = None) -> None:
         """
@@ -105,14 +103,7 @@ class SyncPsycopgConnector(connector.BaseConnector):
             Optional pool. Procrastinate can use an existing pool. Connection parameters
             passed in the constructor will be ignored.
         """
-        if self._pool:
-            return
-        if pool:
-            self._pool_externally_set = True
-            self._pool = pool
-        else:
-            self._pool = self._create_pool(self._pool_args)
-            self._pool.open(wait=True)
+        pass
 
     @staticmethod
     @wrap_exceptions()
@@ -134,12 +125,7 @@ class SyncPsycopgConnector(connector.BaseConnector):
         """
         Close the pool and s all connections to be released.
         """
-
-        if not self._pool or self._pool_externally_set:
-            return
-
-        self._pool.close()
-        self._pool = None
+        pass
 
     def _wrap_value(self, value: Any) -> Any:
         if isinstance(value, dict):
@@ -178,8 +164,7 @@ class SyncPsycopgConnector(connector.BaseConnector):
 
     @wrap_exceptions()
     def execute_query(self, query: LiteralString, **arguments: Any) -> None:
-        with self.pool.connection() as conn:
-            conn.execute(query, self._wrap_json(arguments))
+        pass
 
     @wrap_exceptions()
     def execute_query_one(

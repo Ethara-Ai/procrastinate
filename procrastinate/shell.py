@@ -8,21 +8,11 @@ from procrastinate import jobs, manager, utils
 
 
 def parse_argument(arg: str) -> dict[str, str]:
-    splitted_args = (item.partition("=") for item in arg.split())
-    return {key: value for key, _, value in splitted_args}
+    pass
 
 
 def print_job(job: jobs.Job, details: bool = False) -> None:
-    job_dict = job.asdict()
-    msg = f"#{job_dict['id']} {job_dict['task_name']} on {job_dict['queue']} "
-    msg += f"- [{job_dict['status']}]"
-    if details:
-        msg += (
-            f" (attempts={job_dict['attempts']}, priority={job_dict['priority']}, "
-            f"scheduled_at={job_dict['scheduled_at']}, args={job_dict['task_kwargs']}, "
-            f"lock={job_dict['lock']})"
-        )
-    print(msg)
+    pass
 
 
 class ProcrastinateShell(cmd.Cmd):
@@ -40,15 +30,11 @@ class ProcrastinateShell(cmd.Cmd):
         return utils.async_to_sync(coro, **kwargs)
 
     def onecmd(self, line: str):
-        try:
-            return super().onecmd(line)
-        except Exception:
-            traceback.print_exc()
-            return False
+        pass
 
     def do_EOF(self, _) -> bool:
         "Exit procrastinate shell."
-        return True
+        pass
 
     do_exit = do_EOF
 
@@ -63,12 +49,7 @@ class ProcrastinateShell(cmd.Cmd):
 
         Example: list_jobs queue=default task=sums status=failed details
         """
-        kwargs: dict[str, Any] = parse_argument(arg)
-        details = kwargs.pop("details", None) is not None
-        if "id" in kwargs:
-            kwargs["id"] = int(kwargs["id"])
-        for job in self.async_to_sync(self.job_manager.list_jobs_async, **kwargs):
-            print_job(job, details=details)
+        pass
 
     def do_list_queues(self, arg: str) -> None:
         """
@@ -80,17 +61,7 @@ class ProcrastinateShell(cmd.Cmd):
 
         Example: list_queues task=sums status=failed
         """
-        kwargs = parse_argument(arg)
-        for queue in self.async_to_sync(self.job_manager.list_queues_async, **kwargs):
-            print(
-                f"{queue['name']}: {queue['jobs_count']} jobs ("
-                f"todo: {queue['todo']}, "
-                f"doing: {queue['doing']}, "
-                f"succeeded: {queue['succeeded']}, "
-                f"failed: {queue['failed']}, "
-                f"cancelled: {queue['cancelled']}, "
-                f"aborted: {queue['aborted']})"
-            )
+        pass
 
     def do_list_tasks(self, arg: str) -> None:
         """
@@ -102,17 +73,7 @@ class ProcrastinateShell(cmd.Cmd):
 
         Example: list_tasks queue=default status=failed
         """
-        kwargs = parse_argument(arg)
-        for task in self.async_to_sync(self.job_manager.list_tasks_async, **kwargs):
-            print(
-                f"{task['name']}: {task['jobs_count']} jobs ("
-                f"todo: {task['todo']}, "
-                f"doing: {task['doing']}, "
-                f"succeeded: {task['succeeded']}, "
-                f"failed: {task['failed']}, "
-                f"cancelled: {task['cancelled']}, "
-                f"aborted: {task['aborted']})"
-            )
+        pass
 
     def do_list_locks(self, arg: str) -> None:
         """
@@ -124,17 +85,7 @@ class ProcrastinateShell(cmd.Cmd):
 
         Example: list_locks queue=default status=todo
         """
-        kwargs = parse_argument(arg)
-        for lock in self.async_to_sync(self.job_manager.list_locks_async, **kwargs):
-            print(
-                f"{lock['name']}: {lock['jobs_count']} jobs ("
-                f"todo: {lock['todo']}, "
-                f"doing: {lock['doing']}, "
-                f"succeeded: {lock['succeeded']}, "
-                f"failed: {lock['failed']}, "
-                f"cancelled: {lock['cancelled']}, "
-                f"aborted: {lock['aborted']})"
-            )
+        pass
 
     def do_retry(self, arg: str) -> None:
         """
@@ -145,15 +96,7 @@ class ProcrastinateShell(cmd.Cmd):
 
         Example: retry 2
         """
-        job_id = int(arg)
-        self.async_to_sync(
-            self.job_manager.retry_job_by_id_async,
-            job_id=job_id,
-            retry_at=utils.utcnow().replace(microsecond=0),
-        )
-
-        (job,) = self.async_to_sync(self.job_manager.list_jobs_async, id=job_id)
-        print_job(job)
+        pass
 
     def do_cancel(self, arg: str) -> None:
         """
@@ -164,8 +107,4 @@ class ProcrastinateShell(cmd.Cmd):
 
         Example: cancel 3
         """
-        job_id = int(arg)
-        self.job_manager.cancel_job_by_id(job_id=job_id)
-
-        (job,) = self.async_to_sync(self.job_manager.list_jobs_async, id=job_id)
-        print_job(job)
+        pass

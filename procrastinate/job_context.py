@@ -74,7 +74,7 @@ class JobContext:
         stop processing as soon as possible and raise raise
         :py:class:`~exceptions.JobAborted`
         """
-        return bool(self.abort_reason())
+        pass
 
     def evolve(self, **update: Any) -> JobContext:
         return attr.evolve(self, **update)

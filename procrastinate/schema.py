@@ -20,21 +20,14 @@ class SchemaManager:
         # procrastinate takes full responsibility for the queries, we
         # can safely vouch for them being as safe as if they were
         # defined in the code itself.
-        schema_sql = (resources.files("procrastinate.sql") / "schema.sql").read_text(
-            encoding="utf-8"
-        )
-        return cast(LiteralString, schema_sql)
+        pass
 
     @staticmethod
     def get_migrations_path() -> str:
-        return str(migrations_path)
+        pass
 
     def apply_schema(self) -> None:
-        queries = self.get_schema()
-        queries = queries.replace("%", "%%")
-        self.connector.get_sync_connector().execute_query(query=queries)
+        pass
 
     async def apply_schema_async(self) -> None:
-        queries = self.get_schema()
-        queries = queries.replace("%", "%%")
-        await self.connector.execute_query_async(query=queries)
+        pass

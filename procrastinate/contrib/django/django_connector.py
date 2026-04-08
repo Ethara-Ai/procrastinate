@@ -68,10 +68,6 @@ class DjangoConnector(connector.BaseAsyncConnector):
         return connections[self.alias]  # type: ignore
 
     def open(self, pool: None = None) -> None:
-        if pool:
-            raise django_exceptions.ImproperlyConfigured(
-                "Pool is not supported in Django connectors"
-            )
         pass
 
     async def open_async(self, pool: None = None) -> None:
@@ -126,8 +122,7 @@ class DjangoConnector(connector.BaseAsyncConnector):
 
     @wrap_exceptions()
     def execute_query(self, query: LiteralString, **arguments: Any) -> None:
-        with self.connection.cursor() as cursor:
-            cursor.execute(query, self._wrap_json(arguments))
+        pass
 
     @wrap_exceptions()
     def execute_query_one(
@@ -164,23 +159,4 @@ class DjangoConnector(connector.BaseAsyncConnector):
         :
             A connector that can be used in a worker
         """
-        alias = settings.settings.DATABASE_ALIAS
-
-        if utils.package_is_installed("psycopg") and utils.package_is_version(
-            "psycopg", 3
-        ):
-            from procrastinate import psycopg_connector
-
-            return psycopg_connector.PsycopgConnector(
-                kwargs=utils.connector_params(alias)
-            )
-        if utils.package_is_installed("aiopg"):
-            from procrastinate.contrib.aiopg import aiopg_connector
-
-            return aiopg_connector.AiopgConnector(**utils.connector_params(alias))
-
-        raise django_exceptions.ImproperlyConfigured(
-            "You must install either psycopg(3) or aiopg to use "
-            "``./manage.py procrastinate`` or "
-            "``app.connector.get_worker_connector()``."
-        )
+        pass

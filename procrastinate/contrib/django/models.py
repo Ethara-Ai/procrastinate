@@ -18,19 +18,15 @@ def _read_only(*args: Any, **kwargs: Any) -> NoReturn:
 
 
 def _is_readonly() -> bool:
-    return settings.settings.READONLY_MODELS
+    pass
 
 
 class ProcrastinateReadOnlyModelMixin:
     def save(self, *args: Any, **kwargs: Any) -> Any:
-        if _is_readonly():
-            _read_only()
-        return super().save(*args, **kwargs)  # pyright: ignore[reportAttributeAccessIssue]
+        pass
 
     def delete(self, *args: Any, **kwargs: Any) -> Any:
-        if _is_readonly():
-            _read_only()
-        return super().delete(*args, **kwargs)  # pyright: ignore[reportAttributeAccessIssue]
+        pass
 
 
 _edit_methods = frozenset(
@@ -106,19 +102,7 @@ class ProcrastinateJob(ProcrastinateReadOnlyModelMixin, models.Model):
 
     @property
     def procrastinate_job(self) -> jobs.Job:
-        return jobs.Job(
-            id=self.id,
-            queue=self.queue_name,
-            task_name=self.task_name,
-            task_kwargs=self.args,
-            priority=self.priority,
-            lock=self.lock,
-            status=self.status,
-            scheduled_at=self.scheduled_at,
-            attempts=self.attempts,
-            abort_requested=self.abort_requested,
-            queueing_lock=self.queueing_lock,
-        )
+        pass
 
     def __str__(self) -> str:
         return self.procrastinate_job.call_string

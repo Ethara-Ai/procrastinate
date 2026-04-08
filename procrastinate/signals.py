@@ -53,12 +53,7 @@ def on_stop(callback: Callable[[], None]):
         loop = None
 
     def uninstall_and_callback(*args: Any) -> None:
-        nonlocal uninstalled
-        uninstalled = True
-        uninstall(
-            loop=loop, sigint_handler=sigint_handler, sigterm_handler=sigterm_handler
-        )
-        callback()
+        pass
 
     try:
         install(loop=loop, handler=uninstall_and_callback)

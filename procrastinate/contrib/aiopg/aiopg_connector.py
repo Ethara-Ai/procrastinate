@@ -63,28 +63,7 @@ def wrap_query_exceptions(coro: T) -> T:
     The number of retries is set to the pool maximum size plus one, to handle the case
     where the connections we have in the pool were all closed on the server side.
     """
-
-    @functools.wraps(coro)
-    async def wrapped(*args: Any, **kwargs: Any):
-        final_exc = None
-        try:
-            max_tries = args[0]._pool.maxsize + 1
-        except Exception:
-            max_tries = 1
-        for _ in range(max_tries):
-            try:
-                return await coro(*args, **kwargs)
-            except psycopg2.errors.OperationalError as exc:
-                if "server closed the connection unexpectedly" in str(exc):
-                    final_exc = exc
-                    continue
-                raise exc
-        raise exceptions.ConnectorException(
-            f"Could not get a valid connection after {max_tries} tries"
-        ) from final_exc
-
-    f = cast(T, wrapped)
-    return f
+    pass
 
 
 class AiopgConnector(connector.BaseAsyncConnector):
@@ -173,32 +152,11 @@ class AiopgConnector(connector.BaseAsyncConnector):
         """
         Adapt the pool args for ``aiopg``, using sensible defaults for Procrastinate.
         """
-        base_on_connect = pool_args.pop("on_connect", None)
-
-        @wrap_exceptions()
-        async def on_connect(connection: Any):
-            if base_on_connect:
-                await base_on_connect(connection)
-            if json_loads:
-                psycopg2.extras.register_default_jsonb(connection.raw, loads=json_loads)
-
-        final_args = {
-            "dsn": "",
-            "enable_json": False,
-            "enable_hstore": False,
-            "enable_uuid": False,
-            "on_connect": on_connect,
-            "cursor_factory": RealDictCursor,
-        }
-
-        final_args.update(pool_args)
-        return final_args
+        pass
 
     @property
     def pool(self) -> aiopg.Pool:
-        if self._pool is None:  # Set by open_async
-            raise exceptions.AppNotOpen
-        return self._pool
+        pass
 
     async def open_async(self, pool: aiopg.Pool | None = None) -> None:
         if self._pool:
@@ -222,12 +180,7 @@ class AiopgConnector(connector.BaseAsyncConnector):
         """
         Close the pool and awaits all connections to be released.
         """
-
-        if not self._pool or self._pool_externally_set:
-            return
-        self._pool.close()
-        await self._pool.wait_closed()
-        self._pool = None
+        pass
 
     def __del__(self):
         if self._pool and not self._pool_externally_set:

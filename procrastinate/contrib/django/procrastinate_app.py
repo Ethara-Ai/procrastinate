@@ -10,20 +10,7 @@ from . import exceptions
 
 
 def _not_ready(_method: str, *args: Any, **kwargs: Any) -> NoReturn:
-    base_text = (
-        f"Cannot call procrastinate.contrib.app.{_method}() before "
-        "the 'procrastinate.contrib.django' django app is ready."
-    )
-    details = (
-        "If this message appears at import time, the app is not ready yet: "
-        "move the corresponding code in an app's `AppConfig.ready()` method. "
-        "If this message appears in an app's `AppConfig.ready()` method, "
-        'make sure `"procrastinate.contrib.django"` appears before '
-        "that app when ordering apps in the Django setting `INSTALLED_APPS`. "
-        "Alternatively, use the Django setting "
-        "PROCRASTINATE_ON_APP_READY (see the doc)."
-    )
-    raise exceptions.DjangoNotReady(base_text + "\n\n" + details)
+    pass
 
 
 class FutureApp(blueprints.Blueprint):

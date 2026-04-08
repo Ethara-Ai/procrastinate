@@ -106,42 +106,15 @@ def store_true_with_negative(negative: str | None = None):
 
 
 def load_app(app_path: str) -> procrastinate.App:
-    if app_path == "":
-        # If we don't provide an app, initialize a default one that will fail if it
-        # needs a connector.
-        return procrastinate.App(connector=MissingAppConnector())
-
-    try:
-        app = procrastinate.App.from_path(dotted_path=app_path)
-    except exceptions.LoadFromPathError as exc:
-        raise argparse.ArgumentError(
-            None, f"Could not load app from {app_path}"
-        ) from exc
-    if not isinstance(app.connector, connector.BaseAsyncConnector):
-        raise argparse.ArgumentError(
-            None,
-            "The connector provided by the app is not async. "
-            "Please use an async connector for the procrastinate CLI.",
-        )
-    return app
+    pass
 
 
 def cast_queues(queues: str) -> list[str] | None:
-    cleaned_queues = (queue.strip() for queue in queues.split(","))
-    return [queue for queue in cleaned_queues if queue] or None
+    pass
 
 
 def env_bool(value: str) -> bool:
-    value = value.lower()[0]
-    if value in ["0", "n", "f"]:
-        return False
-    elif value in ["1", "y", "t"]:
-        return True
-    else:
-        raise argparse.ArgumentTypeError(
-            f"Invalid environment variable value for boolean: {value!r}. "
-            f"Expected one of 0/n/f or 1/y/t"
-        )
+    pass
 
 
 def add_argument(
@@ -551,11 +524,7 @@ async def worker_(
     Launch a worker, listening on the given queues (or all queues).
     Values default to App.worker_defaults and then App.run_worker() defaults values.
     """
-    queues = kwargs.get("queues")
-    print_stderr(
-        f"Launching a worker on {'all queues' if not queues else ', '.join(queues)}"
-    )
-    await app.run_worker_async(**kwargs)
+    pass
 
 
 async def defer(
@@ -629,49 +598,21 @@ async def schema(app: procrastinate.App, action: str):
     Apply SQL schema to the empty database. This won't work if the schema has already
     been applied.
     """
-    action = action or "apply"
-    schema_manager = app.schema_manager
-    if action == "apply":
-        print_stderr("Applying schema")
-        await schema_manager.apply_schema_async()
-        print_stderr("Done")
-    elif action == "read":
-        print(schema_manager.get_schema().strip())
-    else:
-        print(schema_manager.get_migrations_path())
+    pass
 
 
 async def healthchecks(app: procrastinate.App):
     """
     Check the state of procrastinate.
     """
-    db_ok = await app.check_connection_async()
-    # If app or DB is not configured correctly, we raise before this point
-    print("App configuration: OK")
-    print("DB connection: OK")
-
-    if not db_ok:
-        raise RuntimeError(
-            "Connection to the database works but the procrastinate_jobs table was not "
-            "found. Have you applied database migrations (see "
-            "`procrastinate schema -h`)?"
-        )
-
-    print("Found procrastinate_jobs table: OK")
+    pass
 
 
 async def shell_(app: procrastinate.App, shell_command: list[str]):
     """
     Administration shell for procrastinate.
     """
-    shell_obj = shell.ProcrastinateShell(
-        job_manager=app.job_manager,
-    )
-
-    if shell_command:
-        await utils.sync_to_async(shell_obj.onecmd, line=shlex.join(shell_command))
-    else:
-        await utils.sync_to_async(shell_obj.cmdloop)
+    pass
 
 
 def main():

@@ -68,84 +68,45 @@ class ProcrastinateJobAdmin(admin.ModelAdmin):
     def get_readonly_fields(
         self, request: Any, obj: models.ProcrastinateJob | None = None
     ):
-        return [field.name for field in self.model._meta.get_fields() if field.concrete]
+        pass
 
     def has_change_permission(
         self, request: Any, obj: models.ProcrastinateJob | None = None
     ):
-        return False
+        pass
 
     def has_add_permission(
         self, request: Any, obj: models.ProcrastinateJob | None = None
     ):
-        return False
+        pass
 
     def has_delete_permission(
         self, request: Any, obj: models.ProcrastinateJob | None = None
     ):
-        return False
+        pass
 
     def get_queryset(self, request: Any):
-        return (
-            super()
-            .get_queryset(request)
-            .prefetch_related(
-                Prefetch(
-                    "procrastinateevent_set",
-                    queryset=models.ProcrastinateEvent.objects.order_by("-at"),
-                )
-            )
-        )
+        pass
 
     @admin.display(description="Status")
     def pretty_status(self, instance: models.ProcrastinateJob) -> str:
-        emoji = JOB_STATUS_EMOJI_MAPPING.get(instance.status, "")
-        return f"{emoji} {instance.status.title()}"
+        pass
 
     @admin.display(description="Task Name")
     def short_task_name(self, instance: models.ProcrastinateJob) -> str:
-        *modules, name = instance.task_name.split(".")
-        return format_html(
-            "<span title='{task_name}'>{name}</span>",
-            task_name=instance.task_name,
-            name=".".join(m[0] for m in modules) + f".{name}",
-        )
+        pass
 
     @admin.display(description="Args")
     def pretty_args(self, instance: models.ProcrastinateJob) -> str:
-        indent = 2 if len(instance.args) > 1 or len(str(instance.args)) > 30 else None
-        pretty_json = json.dumps(instance.args, indent=indent)
-        if len(pretty_json) > 2000:
-            pretty_json = pretty_json[:2000] + "..."
-        return format_html(
-            '<pre style="margin: 0">{pretty_json}</pre>', pretty_json=pretty_json
-        )
+        pass
 
     @admin.display(description="Summary")
     def summary(self, instance: models.ProcrastinateJob) -> str:
-        if last_event := instance.procrastinateevent_set.first():  # pyright: ignore[reportAttributeAccessIssue]
-            return mark_safe(
-                render_to_string(
-                    "procrastinate/admin/summary.html",
-                    {
-                        "last_event": last_event,
-                        "job": instance,
-                        "now": timezone.now(),
-                    },
-                ).strip()
-            )
-        return ""
+        pass
 
     @admin.action(description="Retry Job")
     def retry(self, request: HttpRequest, queryset: QuerySet[models.ProcrastinateJob]):
-        app_config: ProcrastinateConfig = apps.get_app_config("procrastinate")  # pyright: ignore [reportAssignmentType]
-        p_app: App = app_config.app
-        for job in queryset.filter(
-            status__in=(Status.FAILED.value, Status.DOING.value)
-        ):
-            p_app.job_manager.retry_job_by_id(
-                job.id, utils.utcnow(), job.priority, job.queue_name, job.lock
-            )
+        pass
 
     @admin.action(description="Cancel Job (only 'todo' jobs)")
     def cancel(self, request: HttpRequest, queryset: QuerySet[models.ProcrastinateJob]):
@@ -156,9 +117,6 @@ class ProcrastinateJobAdmin(admin.ModelAdmin):
 
     @admin.action(description="Abort Job (includes 'todo' & 'doing' jobs)")
     def abort(self, request: HttpRequest, queryset: QuerySet[models.ProcrastinateJob]):
-        app_config: ProcrastinateConfig = apps.get_app_config("procrastinate")  # pyright: ignore [reportAssignmentType]
-        p_app: App = app_config.app
-        for job in queryset.filter(status__in=(Status.TODO.value, Status.DOING.value)):
-            p_app.job_manager.cancel_job_by_id(job.id, abort=True)
+        pass
 
     actions = [retry, cancel, abort]

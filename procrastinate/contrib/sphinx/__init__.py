@@ -21,17 +21,8 @@ class ProcrastinateTaskDocumenter(FunctionDocumenter):
         isattr: bool,
         parent: Any,
     ) -> bool:
-        return isinstance(member, tasks.Task)
+        pass
 
 
 def setup(app: Sphinx):
-    app.setup_extension("sphinx.ext.autodoc")  # Require autodoc extension
-
-    app.add_autodocumenter(ProcrastinateTaskDocumenter)
-
-    app.config.autodoc_use_legacy_class_based = True
-
-    return {
-        "version": "1",
-        "parallel_read_safe": True,
-    }
+    pass

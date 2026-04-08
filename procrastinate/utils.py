@@ -38,26 +38,7 @@ def load_from_path(path: str, allowed_type: type[T] | None = None) -> T:
     """
     Import and return then object at the given full python path.
     """
-    if "." not in path:
-        raise exceptions.LoadFromPathError(f"{path} is not a valid path")
-    module_path, name = path.rsplit(".", 1)
-    try:
-        module = importlib.import_module(module_path)
-    except ImportError as exc:
-        raise exceptions.LoadFromPathError(str(exc)) from exc
-
-    try:
-        imported = getattr(module, name)
-    except AttributeError as exc:
-        raise exceptions.LoadFromPathError(str(exc)) from exc
-
-    if allowed_type and not isinstance(imported, allowed_type):
-        raise exceptions.LoadFromPathError(
-            f"Object at {path} is not of type {allowed_type.__name__} "
-            f"but {type(imported).__name__}"
-        )
-
-    return imported
+    pass
 
 
 def import_all(import_paths: Iterable[str]) -> None:
@@ -77,19 +58,7 @@ def caller_module_name(prefix: str = "procrastinate") -> str:
     Returns the module name of the first module of the stack that isn't under ``prefix``.
     If any problem occurs, raise `CallerModuleUnknown`.
     """
-
-    try:
-        frame = inspect.currentframe()
-        while True:
-            if not frame:
-                raise ValueError("Empty frame")
-            name = frame.f_globals["__name__"]  # May raise ValueError
-            if not name.startswith(f"{prefix}."):
-                break
-            frame = frame.f_back
-        return name
-    except Exception as exc:
-        raise exceptions.CallerModuleUnknown from exc
+    pass
 
 
 def async_to_sync(
@@ -121,37 +90,11 @@ def causes(exc: BaseException | None):
 
 
 def _get_module_name(obj: Any) -> str:
-    module_name = obj.__module__
-    if module_name != "__main__":
-        return module_name
-
-    module = inspect.getmodule(obj)
-    # obj could be None, or has no __file__ if in an interactive shell
-    # in which case, there's not a lot we can do.
-    if not module or not getattr(module, "__file__", None):
-        return module_name
-
-    # We've checked this just above but mypy needs a direct proof
-    assert module.__file__
-
-    path = pathlib.Path(module.__file__)
-    # If the path is absolute, it probably means __main__ is an executable from an
-    # installed package
-    if path.is_absolute():
-        return module_name
-
-    # Creating the dotted path from the path
-    return ".".join([*path.parts[:-1], path.stem])
+    pass
 
 
 def get_full_path(obj: Any) -> str:
-    try:
-        name = obj.__name__
-    except AttributeError as exc:
-        raise exceptions.FunctionPathError(
-            f"Couldn't extract a relevant task name for {obj}. Try passing `name=` to the task decorator"
-        ) from exc
-    return f"{_get_module_name(obj)}.{name}"
+    pass
 
 
 def utcnow() -> datetime.datetime:
@@ -163,19 +106,7 @@ def utcmax() -> datetime.datetime:
 
 
 def parse_datetime(raw: str) -> datetime.datetime:
-    try:
-        # this parser is the stricter one, so we try it first
-        dt = dateutil.parser.isoparse(raw)
-        if not dt.tzinfo:
-            dt = dt.replace(tzinfo=datetime.timezone.utc)
-        return dt
-    except ValueError:
-        pass
-    # this parser is quite forgiving, and will attempt to return
-    # a value in most circumstances, so we use it as last option
-    dt = dateutil.parser.parse(raw)
-    dt = dt.replace(tzinfo=datetime.timezone.utc)
-    return dt
+    pass
 
 
 class AwaitableContext(Generic[U]):
@@ -206,8 +137,7 @@ class AwaitableContext(Generic[U]):
 
     def __await__(self):
         async def _inner_coro() -> U:
-            await self._open_coro()
-            return self._return_value
+            pass
 
         return _inner_coro().__await__()
 
@@ -317,7 +247,7 @@ async def gen_with_timeout(
 
 
 def async_context_decorator(func: Callable[..., Any]) -> Callable[..., Any]:
-    return contextlib.asynccontextmanager(func)
+    pass
 
 
 def datetime_from_timedelta_params(params: TimeDeltaParams) -> datetime.datetime:

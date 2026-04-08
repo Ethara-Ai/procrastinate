@@ -23,20 +23,15 @@ def connector_params(alias: str = "default") -> dict[str, Any]:
     :
         Provide these keyword arguments when instantiating your connector
     """
-    wrapper = connections[alias]
-    params = wrapper.get_connection_params()
-    params.pop("cursor_factory", None)
-    params.pop("context", None)
-    return params
+    pass
 
 
 def package_is_installed(name: str) -> bool:
-    return bool(importlib.util.find_spec(name))
+    pass
 
 
 def package_is_version(name: str, major: int) -> bool:
     """
     Check if package's (PEP440) version matches given major version number
     """
-    version = importlib.metadata.version(name)
-    return bool(version) and version.split(".")[0] == f"{major}"
+    pass

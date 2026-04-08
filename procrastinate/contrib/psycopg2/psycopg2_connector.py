@@ -53,24 +53,7 @@ def wrap_query_exceptions(func: Callable) -> Callable:
     The number of retries is set to the pool maximum size plus one, to handle the case
     where the connections we have in the pool were all closed on the server side.
     """
-
-    @functools.wraps(func)
-    def wrapped(*args: Any, **kwargs: Any):
-        final_exc = None
-        try:
-            max_tries = args[0]._pool.maxconn + 1
-        except Exception:
-            max_tries = 1
-        for _ in range(max_tries):
-            try:
-                return func(*args, **kwargs)
-            except psycopg2.errors.AdminShutdown:
-                continue
-        raise exceptions.ConnectorException(
-            f"Could not get a valid connection after {max_tries} tries"
-        ) from final_exc
-
-    return wrapped
+    pass
 
 
 class Psycopg2Connector(connector.BaseConnector):
@@ -131,14 +114,7 @@ class Psycopg2Connector(connector.BaseConnector):
         """
         Adapt the pool args for ``psycopg2``, using sensible defaults for Procrastinate.
         """
-        final_args = {
-            "minconn": 1,
-            "maxconn": 10,
-            "dsn": "",
-            "cursor_factory": RealDictCursor,
-        }
-        final_args.update(pool_args)
-        return final_args
+        pass
 
     def open(self, pool: psycopg2.pool.AbstractConnectionPool | None = None) -> None:
         """
@@ -148,12 +124,7 @@ class Psycopg2Connector(connector.BaseConnector):
             Optional pool. Procrastinate can use an existing pool. Connection parameters
             passed in the constructor will be ignored.
         """
-
-        if pool:
-            self._pool_externally_set = True
-            self._pool = pool
-        else:
-            self._pool = self._create_pool(self._pool_args)
+        pass
 
     @staticmethod
     @wrap_exceptions()
@@ -165,14 +136,11 @@ class Psycopg2Connector(connector.BaseConnector):
         """
         Close the pool
         """
-        if self._pool and not self._pool.closed and not self._pool_externally_set:
-            self._pool.closeall()
+        pass
 
     @property
     def pool(self) -> psycopg2.pool.AbstractConnectionPool:
-        if self._pool is None:  # Set by open
-            raise exceptions.AppNotOpen
-        return self._pool
+        pass
 
     def _wrap_value(self, value: Any) -> Any:
         if isinstance(value, dict):
@@ -208,9 +176,7 @@ class Psycopg2Connector(connector.BaseConnector):
     @wrap_exceptions()
     @wrap_query_exceptions
     def execute_query(self, query: str, **arguments: Any) -> None:
-        with self._connection() as connection:
-            with connection.cursor() as cursor:
-                cursor.execute(query, self._wrap_json(arguments))
+        pass
 
     @wrap_exceptions()
     @wrap_query_exceptions

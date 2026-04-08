@@ -102,10 +102,7 @@ class Worker:
         return await deferrer.worker()
 
     def find_task(self, task_name: str) -> tasks.Task[Any, Any, Any]:
-        try:
-            return self.app.tasks[task_name]
-        except KeyError as exc:
-            raise exceptions.TaskNotFound from exc
+        pass
 
     def _log_extra(
         self,
@@ -366,8 +363,7 @@ class Worker:
             self._running_jobs[job_task] = context
 
             def on_job_complete(task: asyncio.Task):
-                del self._running_jobs[task]
-                self._job_semaphore.release()
+                pass
 
             job_task.add_done_callback(on_job_complete)
 
@@ -402,10 +398,7 @@ class Worker:
     async def _handle_notification(
         self, *, channel: str, notification: jobs.Notification
     ):
-        if notification["type"] == "job_inserted":
-            self._new_job_event.set()
-        elif notification["type"] == "abort_job_requested":
-            self._handle_abort_jobs_requested([notification["job_id"]])
+        pass
 
     async def _update_heartbeat(self):
         while True:

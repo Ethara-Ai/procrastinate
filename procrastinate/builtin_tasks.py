@@ -36,10 +36,4 @@ async def remove_old_jobs(
         By default only successful jobs will be removed. When this parameter is True
         aborted jobs will also be deleted.
     """
-    await context.app.job_manager.delete_old_jobs(
-        nb_hours=max_hours,
-        queue=queue,
-        include_failed=remove_failed,
-        include_cancelled=remove_cancelled,
-        include_aborted=remove_aborted,
-    )
+    pass

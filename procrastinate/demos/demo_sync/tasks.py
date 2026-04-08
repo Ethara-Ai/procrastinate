@@ -5,7 +5,7 @@ from .app import app
 
 @app.task(queue="sums")
 def sum(a: int, b: int) -> None:
-    print(f"{a} + {b} = {a + b}")
+    pass
 
 
 @app.task(queue="defer")

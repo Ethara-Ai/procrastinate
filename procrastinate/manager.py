@@ -248,29 +248,7 @@ class JobManager:
             to 30 seconds. When changing it then check also the ``update_heartbeat_interval``
             and ``stalled_worker_timeout`` parameters of the worker.
         """
-        if nb_seconds is not None:
-            warnings.warn(
-                "The `nb_seconds` parameter is deprecated and will be removed in a next "
-                "major version. Use the method without this parameter instead to get "
-                "stalled jobs based on stalled workers and heartbeats.",
-                DeprecationWarning,
-                stacklevel=2,
-            )
-            rows = await self.connector.execute_query_all_async(
-                query=sql.queries["select_stalled_jobs_by_started"],
-                nb_seconds=nb_seconds,
-                queue=queue,
-                task_name=task_name,
-            )
-        else:
-            rows = await self.connector.execute_query_all_async(
-                query=sql.queries["select_stalled_jobs_by_heartbeat"],
-                queue=queue,
-                task_name=task_name,
-                seconds_since_heartbeat=seconds_since_heartbeat,
-            )
-
-        return [jobs_module.Job.from_row(row) for row in rows]
+        pass
 
     async def delete_old_jobs(
         self,
@@ -298,21 +276,7 @@ class JobManager:
         include_aborted:
             If ``True``, also consider aborted jobs. ``False`` by default.
         """
-        # We only consider finished jobs by default
-        statuses = [jobs_module.Status.SUCCEEDED.value]
-        if include_failed:
-            statuses.append(jobs_module.Status.FAILED.value)
-        if include_cancelled:
-            statuses.append(jobs_module.Status.CANCELLED.value)
-        if include_aborted:
-            statuses.append(jobs_module.Status.ABORTED.value)
-
-        await self.connector.execute_query_async(
-            query=sql.queries["delete_old_jobs"],
-            nb_hours=nb_hours,
-            queue=queue,
-            statuses=statuses,
-        )
+        pass
 
     async def finish_job(
         self,
@@ -410,18 +374,7 @@ class JobManager:
             nothing was done: either there is no job with this id or it's not in a state
             where it may be cancelled (i.e. `todo` or `doing`)
         """
-        result = await self.connector.execute_query_one_async(
-            query=sql.queries["cancel_job"],
-            job_id=job_id,
-            abort=abort,
-            delete_job=delete_job,
-        )
-
-        if result["id"] is None:
-            return False
-
-        assert result["id"] == job_id
-        return True
+        pass
 
     def get_job_status(self, job_id: int) -> jobs_module.Status:
         """
@@ -436,10 +389,7 @@ class JobManager:
         -------
         :
         """
-        result = self.connector.get_sync_connector().execute_query_one(
-            query=sql.queries["get_job_status"], job_id=job_id
-        )
-        return jobs_module.Status(result["status"])
+        pass
 
     async def get_job_status_async(self, job_id: int) -> jobs_module.Status:
         """
@@ -454,10 +404,7 @@ class JobManager:
         -------
         :
         """
-        result = await self.connector.execute_query_one_async(
-            query=sql.queries["get_job_status"], job_id=job_id
-        )
-        return jobs_module.Status(result["status"])
+        pass
 
     async def retry_job(
         self,
@@ -544,14 +491,7 @@ class JobManager:
         """
         Sync version of `retry_job_by_id_async`.
         """
-        self.connector.get_sync_connector().execute_query(
-            query=sql.queries["retry_job"],
-            job_id=job_id,
-            retry_at=retry_at,
-            new_priority=priority,
-            new_queue_name=queue,
-            new_lock=lock,
-        )
+        pass
 
     async def listen_for_jobs(
         self,
@@ -577,12 +517,7 @@ class JobManager:
         """
 
         async def handle_notification(channel: str, payload: str):
-            notification: jobs_module.Notification = json.loads(payload)
-            logger.debug(
-                f"Received {notification['type']} notification from channel",
-                extra={channel: channel, payload: payload},
-            )
-            await on_notification(channel=channel, notification=notification)
+            pass
 
         await self.connector.listen_notify(
             on_notification=handle_notification,
@@ -599,19 +534,13 @@ class JobManager:
         :
             ``True`` if the table exists, ``False`` otherwise.
         """
-        result = await self.connector.execute_query_one_async(
-            query=sql.queries["check_connection"],
-        )
-        return result["check"] is not None
+        pass
 
     def check_connection(self) -> bool:
         """
         Sync version of `check_connection_async`.
         """
-        result = self.connector.get_sync_connector().execute_query_one(
-            query=sql.queries["check_connection"],
-        )
-        return result["check"] is not None
+        pass
 
     async def list_jobs_async(
         self,
@@ -647,17 +576,7 @@ class JobManager:
         -------
         :
         """
-        rows = await self.connector.execute_query_all_async(
-            query=sql.queries["list_jobs"],
-            id=id,
-            queue_name=queue,
-            task_name=task,
-            status=status,
-            lock=lock,
-            queueing_lock=queueing_lock,
-            worker_id=worker_id,
-        )
-        return [jobs_module.Job.from_row(row) for row in rows]
+        pass
 
     def list_jobs(
         self,
@@ -672,17 +591,7 @@ class JobManager:
         """
         Sync version of `list_jobs_async`
         """
-        rows = self.connector.get_sync_connector().execute_query_all(
-            query=sql.queries["list_jobs"],
-            id=id,
-            queue_name=queue,
-            task_name=task,
-            status=status,
-            lock=lock,
-            queueing_lock=queueing_lock,
-            worker_id=worker_id,
-        )
-        return [jobs_module.Job.from_row(row) for row in rows]
+        pass
 
     async def list_queues_async(
         self,
@@ -711,25 +620,7 @@ class JobManager:
             A list of dictionaries representing queues stats (``name``, ``jobs_count``,
             ``todo``, ``doing``, ``succeeded``, ``failed``, ``cancelled``, ``aborted``).
         """
-        return [
-            {
-                "name": row["name"],
-                "jobs_count": row["jobs_count"],
-                "todo": row["stats"].get("todo", 0),
-                "doing": row["stats"].get("doing", 0),
-                "succeeded": row["stats"].get("succeeded", 0),
-                "failed": row["stats"].get("failed", 0),
-                "cancelled": row["stats"].get("cancelled", 0),
-                "aborted": row["stats"].get("aborted", 0),
-            }
-            for row in await self.connector.execute_query_all_async(
-                query=sql.queries["list_queues"],
-                queue_name=queue,
-                task_name=task,
-                status=status,
-                lock=lock,
-            )
-        ]
+        pass
 
     def list_queues(
         self,
@@ -741,25 +632,7 @@ class JobManager:
         """
         Sync version of `list_queues_async`
         """
-        return [
-            {
-                "name": row["name"],
-                "jobs_count": row["jobs_count"],
-                "todo": row["stats"].get("todo", 0),
-                "doing": row["stats"].get("doing", 0),
-                "succeeded": row["stats"].get("succeeded", 0),
-                "failed": row["stats"].get("failed", 0),
-                "cancelled": row["stats"].get("cancelled", 0),
-                "aborted": row["stats"].get("aborted", 0),
-            }
-            for row in self.connector.get_sync_connector().execute_query_all(
-                query=sql.queries["list_queues"],
-                queue_name=queue,
-                task_name=task,
-                status=status,
-                lock=lock,
-            )
-        ]
+        pass
 
     async def list_tasks_async(
         self,
@@ -788,25 +661,7 @@ class JobManager:
             A list of dictionaries representing tasks stats (``name``, ``jobs_count``,
             ``todo``, ``doing``, ``succeeded``, ``failed``, ``cancelled``, ``aborted``).
         """
-        return [
-            {
-                "name": row["name"],
-                "jobs_count": row["jobs_count"],
-                "todo": row["stats"].get("todo", 0),
-                "doing": row["stats"].get("doing", 0),
-                "succeeded": row["stats"].get("succeeded", 0),
-                "failed": row["stats"].get("failed", 0),
-                "cancelled": row["stats"].get("cancelled", 0),
-                "aborted": row["stats"].get("aborted", 0),
-            }
-            for row in await self.connector.execute_query_all_async(
-                query=sql.queries["list_tasks"],
-                queue_name=queue,
-                task_name=task,
-                status=status,
-                lock=lock,
-            )
-        ]
+        pass
 
     def list_tasks(
         self,
@@ -818,25 +673,7 @@ class JobManager:
         """
         Sync version of `list_queues`
         """
-        return [
-            {
-                "name": row["name"],
-                "jobs_count": row["jobs_count"],
-                "todo": row["stats"].get("todo", 0),
-                "doing": row["stats"].get("doing", 0),
-                "succeeded": row["stats"].get("succeeded", 0),
-                "failed": row["stats"].get("failed", 0),
-                "cancelled": row["stats"].get("cancelled", 0),
-                "aborted": row["stats"].get("aborted", 0),
-            }
-            for row in self.connector.get_sync_connector().execute_query_all(
-                query=sql.queries["list_tasks"],
-                queue_name=queue,
-                task_name=task,
-                status=status,
-                lock=lock,
-            )
-        ]
+        pass
 
     async def list_locks_async(
         self,
@@ -865,27 +702,7 @@ class JobManager:
             A list of dictionaries representing locks stats (``name``, ``jobs_count``,
             ``todo``, ``doing``, ``succeeded``, ``failed``, ``cancelled``, ``aborted``).
         """
-        result = []
-        for row in await self.connector.execute_query_all_async(
-            query=sql.queries["list_locks"],
-            queue_name=queue,
-            task_name=task,
-            status=status,
-            lock=lock,
-        ):
-            result.append(
-                {
-                    "name": row["name"],
-                    "jobs_count": row["jobs_count"],
-                    "todo": row["stats"].get("todo", 0),
-                    "doing": row["stats"].get("doing", 0),
-                    "succeeded": row["stats"].get("succeeded", 0),
-                    "failed": row["stats"].get("failed", 0),
-                    "cancelled": row["stats"].get("cancelled", 0),
-                    "aborted": row["stats"].get("aborted", 0),
-                }
-            )
-        return result
+        pass
 
     def list_locks(
         self,
@@ -897,27 +714,7 @@ class JobManager:
         """
         Sync version of `list_queues`
         """
-        result = []
-        for row in self.connector.get_sync_connector().execute_query_all(
-            query=sql.queries["list_locks"],
-            queue_name=queue,
-            task_name=task,
-            status=status,
-            lock=lock,
-        ):
-            result.append(
-                {
-                    "name": row["name"],
-                    "jobs_count": row["jobs_count"],
-                    "todo": row["stats"].get("todo", 0),
-                    "doing": row["stats"].get("doing", 0),
-                    "succeeded": row["stats"].get("succeeded", 0),
-                    "failed": row["stats"].get("failed", 0),
-                    "cancelled": row["stats"].get("cancelled", 0),
-                    "aborted": row["stats"].get("aborted", 0),
-                }
-            )
-        return result
+        pass
 
     async def list_jobs_to_abort_async(self, queue: str | None = None) -> Iterable[int]:
         """

@@ -15,42 +15,16 @@ class ProcrastinateConfig(apps.AppConfig):
     label = "procrastinate"
 
     def ready(self) -> None:
-        procrastinate_app.current_app = create_app(
-            blueprint=procrastinate_app.current_app
-        )
+        pass
 
     @property
     def app(self) -> procrastinate.App:
-        return procrastinate_app.app
+        pass
 
 
 def get_import_paths() -> Iterable[str]:
-    module_name = settings.settings.AUTODISCOVER_MODULE_NAME
-    if module_name:
-        # It's ok that we don't yield the discovered modules here, the
-        # important thing is that they are imported.
-        module_loading.autodiscover_modules(module_name)
-
-    yield from settings.settings.IMPORT_PATHS
+    pass
 
 
 def create_app(blueprint: procrastinate.Blueprint) -> procrastinate.App:
-    connector = django_connector.DjangoConnector(
-        alias=settings.settings.DATABASE_ALIAS,
-    )
-    app = procrastinate.App(
-        connector=connector,
-        import_paths=list(get_import_paths()),
-        worker_defaults=settings.settings.WORKER_DEFAULTS,
-        periodic_defaults=settings.settings.PERIODIC_DEFAULTS,
-    )
-
-    if blueprint.tasks:
-        app.add_tasks_from(blueprint, namespace="")
-
-    on_app_ready_path = settings.settings.ON_APP_READY
-    if on_app_ready_path:
-        on_app_ready = module_loading.import_string(on_app_ready_path)
-        on_app_ready(app)
-
-    return app
+    pass

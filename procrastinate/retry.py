@@ -212,13 +212,4 @@ RetryValue: TypeAlias = bool | int | RetryStrategy
 
 
 def get_retry_strategy(retry: RetryValue) -> RetryStrategy | None:
-    if not retry:
-        return None
-
-    if retry is True:
-        return RetryStrategy()
-
-    if isinstance(retry, int):
-        return RetryStrategy(max_attempts=retry)
-
-    return retry
+    pass

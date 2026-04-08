@@ -13,9 +13,7 @@ class CreateBookView(generic.CreateView):
     success_url = "/"
 
     def form_valid(self, form: Any):
-        response = super().form_valid(form)
-        tasks.index_book.defer(book_id=self.object.id)  # pyright: ignore[reportOptionalMemberAccess]
-        return response
+        pass
 
 
 class ListBooksView(generic.ListView):

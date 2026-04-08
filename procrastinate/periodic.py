@@ -38,7 +38,7 @@ class PeriodicTask(Generic[P, R, Args]):
 
     @cached_property
     def croniter(self) -> croniter.croniter:
-        return croniter.croniter(self.cron)
+        pass
 
 
 TaskAtTime = tuple[PeriodicTask, int]
@@ -63,13 +63,7 @@ class PeriodicRegistry:
         def wrapper(
             task: tasks.Task[P, R, Concatenate[int, Args]],
         ) -> tasks.Task[P, R, Args]:
-            self.register_task(
-                task=task,
-                cron=cron,
-                periodic_id=periodic_id,
-                configure_kwargs=configure_kwargs,
-            )
-            return cast(tasks.Task[P, R, Args], task)
+            pass
 
         return wrapper
 

@@ -105,7 +105,7 @@ class BaseAsyncConnector(BaseConnector):
         raise NotImplementedError
 
     def execute_query(self, query: LiteralString, **arguments: Any) -> None:
-        return utils.async_to_sync(self.execute_query_async, query, **arguments)
+        pass
 
     def execute_query_one(
         self, query: LiteralString, **arguments: Any

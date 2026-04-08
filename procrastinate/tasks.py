@@ -133,7 +133,7 @@ class Task(Generic[P, R, Args]):
 
     @property
     def full_path(self) -> str:
-        return utils.get_full_path(self.func)
+        pass
 
     async def defer_async(self, *_: Args.args, **task_kwargs: Args.kwargs) -> int:
         """
@@ -150,7 +150,7 @@ class Task(Generic[P, R, Args]):
         The jobs will be created with default parameters, if you want to better
         specify when and how to launch this job, see `Task.configure`.
         """
-        return await self.configure().batch_defer_async(*task_kwargs)
+        pass
 
     def defer(self, *_: Args.args, **task_kwargs: Args.kwargs) -> int:
         """
@@ -167,7 +167,7 @@ class Task(Generic[P, R, Args]):
         The jobs will be created with default parameters, if you want to better
         specify when and how to launch this job, see `Task.configure`.
         """
-        return self.configure().batch_defer(*task_kwargs)
+        pass
 
     def configure(self, **options: Unpack[ConfigureTaskOptions]) -> jobs.JobDeferrer:
         """

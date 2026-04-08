@@ -127,9 +127,7 @@ class PsycopgConnector(connector.BaseAsyncConnector):
     def pool(
         self,
     ) -> psycopg_pool.AsyncConnectionPool:
-        if self._async_pool is None:  # Set by open_async
-            raise exceptions.AppNotOpen
-        return self._async_pool
+        pass
 
     async def open_async(
         self, pool: psycopg_pool.AsyncConnectionPool | None = None
@@ -178,11 +176,7 @@ class PsycopgConnector(connector.BaseAsyncConnector):
         """
         Close the pool and awaits all connections to be released.
         """
-        if not self._async_pool or self._pool_externally_set:
-            return
-
-        await self._async_pool.close()
-        self._async_pool = None
+        pass
 
     def _wrap_value(self, value: Any) -> Any:
         if isinstance(value, dict):
